@@ -28,3 +28,14 @@ CREATE TABLE l0.raw_production_plan (
     source_row INTEGER,
     loaded_at TIMESTAMPTZ DEFAULT now()
 );
+
+CREATE TABLE l0.raw_weather_data (
+    region TEXT,
+    date TEXT,
+    sunshine_duration TEXT,
+    rain_sum TEXT,
+    wind_speed_10m_max TEXT,
+    temperature_2m_mean TEXT,
+    source_url TEXT,
+    loaded_at TIMESTAMPTZ DEFAULT now()
+);
