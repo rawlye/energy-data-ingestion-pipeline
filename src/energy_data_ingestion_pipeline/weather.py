@@ -1,3 +1,7 @@
+import json
+import urllib.request
+
+
 def daily_to_records(daily: dict, region: str) -> list[dict]:
     records = []
     number_of_days = len(daily["time"])
@@ -16,13 +20,23 @@ def daily_to_records(daily: dict, region: str) -> list[dict]:
     return records
 
 
+def fetch_daily_weather(
+    latitude: float, longitude: float, start_date: str, end_date: str
+) -> dict:
+    url = (
+        f"https://archive-api.open-meteo.com/v1/archive?latitude={latitude}&"
+        f"longitude={longitude}&start_date={start_date}&end_date={end_date}"
+        "&daily=sunshine_duration,rain_sum,wind_speed_10m_max,temperature_2m_mean&"
+        "timezone=auto"
+    )
+
+    with urllib.request.urlopen(url) as response:
+        the_page = response.read()
+    json_dict = json.loads(the_page)
+    return json_dict["daily"]
+
+
 if __name__ == "__main__":
-    daily = {
-        "time": ["2026-06-01", "2026-06-02", "2026-06-03"],
-        "sunshine_duration": [35781.45, 54674.26, 9326.59],
-        "rain_sum": [12.30, 0.10, 5.50],
-        "wind_speed_10m_max": [13.9, 11.6, 14.3],
-        "temperature_2m_mean": [22.1, 19.5, 18.4],
-    }
+    daily = fetch_daily_weather(50.088, 14.4208, "2026-06-01", "2026-06-03")
 
     print(daily_to_records(daily, "North"))
