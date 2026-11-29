@@ -17,6 +17,13 @@ INSERT_L0_PRODUCTION_PLAN = """
     ) VALUES (%s, %s, %s, %s, %s, %s, %s)
 """
 
+INSERT_L0_WEATHER = """
+    INSERT INTO l0.raw_weather_data (
+        region, date, sunshine_duration, rain_sum, wind_speed_10m_max,
+        temperature_2m_mean, source_url
+    ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+"""
+
 INSERT_L1_PROJECT = """
     INSERT INTO l1.projects (
         project_id, project_name, project_type, region, status, commissioning_date,
@@ -68,7 +75,18 @@ PLAN_COLUMNS = [
     "forecast_version",
 ]
 
+WEATHER_COLUMNS = [
+    "region",
+    "date",
+    "sunshine_duration",
+    "rain_sum",
+    "wind_speed_10m_max",
+    "temperature_2m_mean",
+]
+
 EXCEL_LINEAGE = ["source_file", "source_sheet", "source_row"]
+
+WEATHER_LINEAGE = ["source_url"]
 
 
 def to_text(value) -> str | None:

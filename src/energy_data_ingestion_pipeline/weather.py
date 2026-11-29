@@ -1,6 +1,14 @@
 import json
 import urllib.request
 
+from energy_data_ingestion_pipeline.db import get_connection
+from energy_data_ingestion_pipeline.load import (
+    INSERT_L0_WEATHER,
+    WEATHER_COLUMNS,
+    WEATHER_LINEAGE,
+    load_to_layer,
+)
+
 
 def daily_to_records(daily: dict, region: str, source_url: str) -> list[dict]:
     records = []
@@ -40,4 +48,19 @@ def fetch_daily_weather(
 if __name__ == "__main__":
     daily, url = fetch_daily_weather(50.088, 14.4208, "2026-06-01", "2026-06-03")
 
-    print(daily_to_records(daily, "North", url))
+    daily_list = daily_to_records(daily, "North", url)
+
+    with get_connection() as con:
+        loaded_to_weather = load_to_layer(
+            con,
+            daily_list,
+            INSERT_L0_WEATHER,
+            "l0",
+            "raw_weather_data",
+            True,
+            False,
+            WEATHER_COLUMNS,
+            WEATHER_LINEAGE,
+        )
+
+    print(loaded_to_weather)
