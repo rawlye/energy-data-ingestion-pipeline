@@ -36,3 +36,13 @@ the plans make sense, or to optimize the plans for specific time periods.
 - the grain ? one weather attribute per technology, on one day ?
 - how should I name it and what measurements so the analysts understand what they are looking at?
 - how to make the missing data checkable? so they know it's missing?
+
+
+
+6. Design decisions
+- Grain: one row = one day in one region → fact_weather_daily
+- Measures: sunshine, rain, max wind speed, mean temperature
+- dim_region: region_key, region, city, latitude, longitude
+- Plans also get a region_key (option A), so both facts share dim_region
+- Date: the fact stores weather_date plus a monthly date_key that links to dim_date (option C)
+- Source: Open-Meteo historical archive (free, no key). Attribution: CC BY 4.0, which goes in the README later.
