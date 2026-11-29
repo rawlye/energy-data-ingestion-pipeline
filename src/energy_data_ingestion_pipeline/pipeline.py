@@ -11,6 +11,7 @@ from energy_data_ingestion_pipeline.l2 import (
 )
 from energy_data_ingestion_pipeline.load import (
     DATA_COLUMNS,
+    EXCEL_LINEAGE,
     INSERT_L0_PRODUCTION_PLAN,
     INSERT_L0_RAW_PROJECT,
     INSERT_L1_PLANS,
@@ -41,6 +42,7 @@ def run(folder: Path) -> None:
             as_text=True,
             with_reason=False,
             columns=DATA_COLUMNS,
+            lineage_columns=EXCEL_LINEAGE,
         )
         loaded_l0_production_plan = load_to_layer(
             conn,
@@ -51,6 +53,7 @@ def run(folder: Path) -> None:
             as_text=True,
             with_reason=False,
             columns=PLAN_COLUMNS,
+            lineage_columns=EXCEL_LINEAGE,
         )
     print(f"L0 project rows loaded: {loaded_l0_raw}")
     print(f"L0 production plan rows loaded: {loaded_l0_production_plan}")
@@ -78,6 +81,7 @@ def run(folder: Path) -> None:
             as_text=False,
             with_reason=False,
             columns=DATA_COLUMNS,
+            lineage_columns=EXCEL_LINEAGE,
         )
         loaded_l1_quarantine = load_to_layer(
             conn,
@@ -88,6 +92,7 @@ def run(folder: Path) -> None:
             as_text=True,
             with_reason=True,
             columns=DATA_COLUMNS,
+            lineage_columns=EXCEL_LINEAGE,
         )
         loaded_l1_plans = load_to_layer(
             conn,
@@ -98,6 +103,7 @@ def run(folder: Path) -> None:
             as_text=False,
             with_reason=False,
             columns=PLAN_COLUMNS,
+            lineage_columns=EXCEL_LINEAGE,
         )
         loaded_l1_plan_quarantine = load_to_layer(
             conn,
@@ -108,6 +114,7 @@ def run(folder: Path) -> None:
             as_text=True,
             with_reason=True,
             columns=PLAN_COLUMNS,
+            lineage_columns=EXCEL_LINEAGE,
         )
     print(f"L1 rows added: {loaded_l1_rows}")
     print(f"L1 quarantine rows added: {loaded_l1_quarantine}")

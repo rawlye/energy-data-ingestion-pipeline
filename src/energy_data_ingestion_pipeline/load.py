@@ -68,6 +68,8 @@ PLAN_COLUMNS = [
     "forecast_version",
 ]
 
+EXCEL_LINEAGE = ["source_file", "source_sheet", "source_row"]
+
 
 def to_text(value) -> str | None:
     if value is None:
@@ -76,7 +78,11 @@ def to_text(value) -> str | None:
 
 
 def record_to_row(
-    record: dict, columns: list[str], as_text: bool, with_reason: bool
+    record: dict,
+    columns: list[str],
+    as_text: bool,
+    with_reason: bool,
+    lineage_columns: list[str],
 ) -> tuple:
     values = []
     for column in columns:
@@ -84,9 +90,8 @@ def record_to_row(
         if as_text:
             row_value = to_text(row_value)
         values.append(row_value)
-    values.append(record["source_file"])
-    values.append(record["source_sheet"])
-    values.append(record["source_row"])
+    for lineage in lineage_columns:
+        values.append(record[lineage])
     if with_reason:
         values.append("; ".join(record["reject_reason"]))
     return tuple(values)
@@ -101,10 +106,13 @@ def load_to_layer(
     as_text: bool,
     with_reason: bool,
     columns: list[str],
+    lineage_columns: list[str],
 ) -> int:
     rows = []
     for record in records:
-        rows.append(record_to_row(record, columns, as_text, with_reason))
+        rows.append(
+            record_to_row(record, columns, as_text, with_reason, lineage_columns)
+        )
     with conn.cursor() as cur:
         cur.execute(
             sql.SQL("TRUNCATE {};").format(sql.Identifier(schema_name, table_name))

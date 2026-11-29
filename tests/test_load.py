@@ -2,6 +2,7 @@ from datetime import datetime
 
 from energy_data_ingestion_pipeline.load import (
     DATA_COLUMNS,
+    EXCEL_LINEAGE,
     PLAN_COLUMNS,
     record_to_row,
     to_text,
@@ -43,7 +44,7 @@ def test_record_to_row_keeps_column_order() -> None:
         2,  # 14 source_row - stays as integer
     )
 
-    assert record_to_row(record, DATA_COLUMNS, True, False) == expected
+    assert record_to_row(record, DATA_COLUMNS, True, False, EXCEL_LINEAGE) == expected
 
 
 def test_record_to_l1_plan_quarantine_row_keeps_column_order() -> None:
@@ -75,4 +76,4 @@ def test_record_to_l1_plan_quarantine_row_keeps_column_order() -> None:
         ),
     )
 
-    assert record_to_row(record, PLAN_COLUMNS, True, True) == expected
+    assert record_to_row(record, PLAN_COLUMNS, True, True, EXCEL_LINEAGE) == expected
