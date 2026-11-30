@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 
 from energy_data_ingestion_pipeline.clean import clean_records
@@ -26,6 +27,14 @@ from energy_data_ingestion_pipeline.validate import (
     PROJECT_RULES,
     check_plans_against_projects,
     validate_records,
+)
+from energy_data_ingestion_pipeline.weather import (
+    INSERT_L0_WEATHER,
+    REGIONS,
+    WEATHER_COLUMNS,
+    WEATHER_LINEAGE,
+    fetch_all_regions,
+    weather_date_range,
 )
 
 
@@ -70,6 +79,24 @@ def run(folder: Path) -> None:
     )
 
     invalid_plan_rows.extend(set_aside_plans)
+
+    start, end = weather_date_range(kept_plans, date.today())
+    weather_records = fetch_all_regions(REGIONS, start, end)
+
+    with get_connection() as con:
+        loaded_l0_weather = load_to_layer(
+            con,
+            weather_records,
+            INSERT_L0_WEATHER,
+            "l0",
+            "raw_weather_data",
+            True,
+            False,
+            WEATHER_COLUMNS,
+            WEATHER_LINEAGE,
+        )
+
+    print(f"L0 weather rows loaded: {loaded_l0_weather}")
 
     with get_connection() as conn:
         loaded_l1_rows = load_to_layer(

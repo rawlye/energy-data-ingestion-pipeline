@@ -1,5 +1,7 @@
+import calendar
 import json
 import urllib.request
+from datetime import date, timedelta
 
 from energy_data_ingestion_pipeline.db import get_connection
 from energy_data_ingestion_pipeline.load import (
@@ -8,6 +10,13 @@ from energy_data_ingestion_pipeline.load import (
     WEATHER_LINEAGE,
     load_to_layer,
 )
+
+REGIONS = {
+    "North": {"city": "Liberec", "latitude": 50.77, "longitude": 15.06},
+    "South": {"city": "Ceske Budejovice", "latitude": 48.97, "longitude": 14.47},
+    "East": {"city": "Ostrava", "latitude": 49.84, "longitude": 18.29},
+    "West": {"city": "Plzen", "latitude": 49.74, "longitude": 13.37},
+}
 
 
 def daily_to_records(daily: dict, region: str, source_url: str) -> list[dict]:
@@ -45,15 +54,42 @@ def fetch_daily_weather(
     return json_dict["daily"], url
 
 
-if __name__ == "__main__":
-    daily, url = fetch_daily_weather(50.088, 14.4208, "2026-06-01", "2026-06-03")
+def fetch_all_regions(regions: dict, start_date: str, end_date: str) -> list[dict]:
+    records = []
 
-    daily_list = daily_to_records(daily, "North", url)
+    for region, place in regions.items():
+        daily, url = fetch_daily_weather(
+            place["latitude"], place["longitude"], start_date, end_date
+        )
+
+        records.extend(daily_to_records(daily, region, url))
+
+    return records
+
+
+def weather_date_range(plans: list[dict], today: date) -> tuple[str, str]:
+    months = []
+
+    for plan in plans:
+        months.append(plan["month"].date())
+
+    start = min(months)
+
+    latest = max(months)
+    days_in_month = calendar.monthrange(latest.year, latest.month)[1]
+    end = date(latest.year, latest.month, days_in_month)
+    end = min(end, today - timedelta(days=7))
+
+    return start.isoformat(), end.isoformat()
+
+
+if __name__ == "__main__":
+    records = fetch_all_regions(REGIONS, "2026-06-01", "2026-06-03")
 
     with get_connection() as con:
         loaded_to_weather = load_to_layer(
             con,
-            daily_list,
+            records,
             INSERT_L0_WEATHER,
             "l0",
             "raw_weather_data",
